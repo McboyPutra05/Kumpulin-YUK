@@ -16,6 +16,12 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
 
+  useEffect(() => {
+    if (user) {
+      router.replace("/dashboard");
+    }
+  }, [user, router]);
+
 
 
   const handleSubmit = async (e: React.FormEvent) => {
