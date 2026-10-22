@@ -59,8 +59,8 @@ export function Navbar() {
                       <span className="font-medium">{user.name}</span>
                     </div>
                     <button
-                      onClick={logout}
-                      className="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 text-sm transition-colors flex items-center gap-1"
+                      onClick={() => logout()}
+                      className="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 text-sm transition-colors flex items-center gap-1 cursor-pointer"
                       title="Logout"
                     >
                       <LogOut size={16} />

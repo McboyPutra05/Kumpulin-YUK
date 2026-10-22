@@ -49,15 +49,26 @@ export default function LandingPage() {
             <a href="#cara-kerja" className="hover:text-gray-900 transition-colors">Cara Kerja</a>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
-              Masuk
-            </Link>
-            <Link
-              href="/login"
-              className="text-sm font-semibold bg-[#1a56db] hover:bg-[#1a45c0] text-white px-4 py-2 rounded-lg transition-colors"
-            >
-              Daftar Sekarang
-            </Link>
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="text-sm font-semibold bg-[#1a56db] hover:bg-[#1a45c0] text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5"
+              >
+                Ke Dashboard →
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-sm font-semibold bg-[#1a56db] hover:bg-[#1a45c0] text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  Daftar Sekarang
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
