@@ -29,15 +29,37 @@ async function apiFetch<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
 
+  const authHeaders: Record<string, string> = {};
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      authHeaders["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
   const response = await fetch(url, {
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders,
       ...options?.headers,
     },
     ...options,
   });
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("kumpulin_last_activity");
+      document.cookie = "token=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "auth_token=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "last_activity=; path=/; max-age=0; SameSite=Lax";
+
+      if (window.location.pathname.startsWith("/dashboard")) {
+        window.location.href = "/login?reason=timeout";
+      }
+    }
+
     const errorData = await response.json().catch(() => ({}));
     throw new Error(
       errorData.detail || `HTTP Error: ${response.status} ${response.statusText}`
