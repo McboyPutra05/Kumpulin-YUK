@@ -13,15 +13,47 @@ import {
   ScrapeRequest,
   ScrapeStatusResponse,
 } from "@/types/article";
+import { AuthResponse, User } from "@/types/auth";
+import {
+  CopywritingGenerateRequest,
+  CopywritingGenerateResponse,
+  CopywritingLibraryResponse,
+} from "@/types/copywriting";
 import { format } from "date-fns";
 
-// Base URL backend diambil dari environment variable
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+// Base URL backend diambil dari environment variable NEXT_PUBLIC_API_URL.
+// Boleh diisi host saja (https://xxx.azurewebsites.net) atau lengkap dengan /api/v1.
+// NEXT_PUBLIC_API_BASE_URL tetap didukung agar .env.local lama tidak rusak.
+function resolveApiBaseUrl(): string {
+  const raw = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    "http://localhost:8000"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
+  return /\/api\/v1$/.test(raw) ? raw : `${raw}/api/v1`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+export const BACKEND_DOCS_URL =
+  API_BASE_URL.replace(/\/api\/v1\/?$/, "") + "/docs";
+
+export class ApiHttpError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+  }
+}
 
 /**
  * Helper generic untuk melakukan HTTP request ke backend.
- * Melempar error dengan pesan yang jelas jika response tidak OK.
+ * Melempar ApiHttpError dengan pesan dan status code yang jelas jika response tidak OK.
  */
 async function apiFetch<T>(
   endpoint: string,
@@ -47,7 +79,11 @@ async function apiFetch<T>(
   });
 
   if (!response.ok) {
-    if (response.status === 401 && typeof window !== "undefined") {
+    if (
+      response.status === 401 &&
+      !endpoint.startsWith("/auth/login") &&
+      typeof window !== "undefined"
+    ) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       localStorage.removeItem("kumpulin_last_activity");
@@ -61,12 +97,62 @@ async function apiFetch<T>(
     }
 
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(
-      errorData.detail || `HTTP Error: ${response.status} ${response.statusText}`
-    );
+    const message =
+      typeof errorData.detail === "string"
+        ? errorData.detail
+        : `HTTP Error: ${response.status} ${response.statusText}`;
+    throw new ApiHttpError(message, response.status);
   }
 
   return response.json() as Promise<T>;
+}
+
+// ============================================================
+// Auth API Functions
+// ============================================================
+
+export async function loginUser(payload: {
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function registerUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function verifyEmailCode(payload: {
+  email: string;
+  code: string;
+}): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/verify", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resendVerificationCode(
+  email: string
+): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/resend-code", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function fetchCurrentUser(): Promise<User> {
+  return apiFetch<User>("/auth/me");
 }
 
 // ============================================================
@@ -163,5 +249,22 @@ export async function deleteArticle(
 ): Promise<{ status: string; message: string }> {
   return apiFetch<{ status: string; message: string }>(`/articles/${articleId}`, {
     method: "DELETE",
+  });
+}
+
+// ============================================================
+// Copywriting Studio API Functions
+// ============================================================
+
+export async function fetchCopywritingLibrary(): Promise<CopywritingLibraryResponse> {
+  return apiFetch<CopywritingLibraryResponse>("/copywriting/library");
+}
+
+export async function generateCopywriting(
+  payload: CopywritingGenerateRequest
+): Promise<CopywritingGenerateResponse> {
+  return apiFetch<CopywritingGenerateResponse>("/copywriting/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }
