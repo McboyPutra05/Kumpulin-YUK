@@ -6,6 +6,7 @@ import Link from "next/link";
 import { UserPlus, Mail, Lock, User, Loader2 } from "lucide-react";
 import { AlertModal } from "@/components/ui/AlertModal";
 import { useAuth } from "@/lib/AuthContext";
+import { registerUser } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -35,26 +36,16 @@ export default function RegisterPage() {
 
     setIsLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-        }),
+      await registerUser({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.detail || "Gagal mendaftar");
-      }
 
       // Berhasil daftar, arahkan ke halaman verifikasi dengan membawa email di query params
       router.push(`/verify?email=${encodeURIComponent(formData.email)}`);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal mendaftar");
     } finally {
       setIsLoading(false);
     }
