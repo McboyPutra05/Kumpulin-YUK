@@ -6,12 +6,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/AuthContext";
-import { LogOut, User } from "lucide-react";
+import { BACKEND_DOCS_URL } from "@/lib/api";
+import { LogOut, User, PenTool, Newspaper } from "lucide-react";
 
 export function Navbar() {
   const { user, logout, isLoading } = useAuth();
+  const pathname = usePathname();
+
+  const isDashboardHome = pathname === "/dashboard";
+  const isCopywritingPage = pathname?.startsWith("/dashboard/copywriting");
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md transition-colors duration-300">
@@ -31,18 +37,34 @@ export function Navbar() {
           </Link>
 
           {/* Nav links + Theme Toggle */}
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/dashboard"
-              className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white text-sm transition-colors"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                isDashboardHome
+                  ? "bg-blue-600/15 text-blue-500 dark:text-blue-400"
+                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+              }`}
             >
-              Dashboard
+              <Newspaper size={15} />
+              <span>Berita</span>
+            </Link>
+            <Link
+              href="/dashboard/copywriting"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                isCopywritingPage
+                  ? "bg-violet-600/15 text-violet-500 dark:text-violet-400"
+                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+              }`}
+            >
+              <PenTool size={15} />
+              <span>AI Copywriter</span>
             </Link>
             <a
-              href="http://localhost:8000/docs"
+              href={BACKEND_DOCS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white text-sm transition-colors mr-2"
+              className="hidden sm:inline-block text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white text-sm transition-colors mr-1"
             >
               API Docs
             </a>
