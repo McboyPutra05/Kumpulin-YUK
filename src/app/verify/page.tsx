@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Loader2, ArrowRight, RefreshCcw, CheckCircle } from "lucide-react";
+import { verifyEmailCode, resendVerificationCode } from "@/lib/api";
 
 function VerifyContent() {
   const router = useRouter();
@@ -33,24 +34,14 @@ function VerifyContent() {
 
     setIsLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailParam, code }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.detail || "Gagal verifikasi");
-      }
+      await verifyEmailCode({ email: emailParam || "", code });
 
       setSuccess("Verifikasi berhasil! Mengalihkan ke halaman login...");
       setTimeout(() => {
         router.push("/login");
       }, 2000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal verifikasi");
     } finally {
       setIsLoading(false);
     }
@@ -62,21 +53,11 @@ function VerifyContent() {
     setIsResending(true);
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/resend-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailParam }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.detail || "Gagal kirim ulang kode");
-      }
+      await resendVerificationCode(emailParam || "");
 
       setSuccess("Kode baru telah dikirim ke email Anda!");
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal kirim ulang kode");
     } finally {
       setIsResending(false);
     }
