@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock, Loader2, Clock, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { loginUser, ApiHttpError } from "@/lib/api";
 import { AlertModal } from "@/components/ui/AlertModal";
 
 function LoginContent() {
@@ -35,28 +36,23 @@ function LoginContent() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (res.status === 403 && data.detail?.includes("belum diverifikasi")) {
-          // Arahkan ke halaman verify jika belum terverifikasi
-          router.push(`/verify?email=${encodeURIComponent(formData.email)}`);
-          return;
-        }
-        throw new Error(data.detail || "Email atau password salah");
-      }
+      const data = await loginUser(formData);
 
       // Berhasil login
       login(data.access_token, data.user);
       router.push(redirectParam || "/dashboard"); // Redirect ke intended path atau dashboard
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (
+        err instanceof ApiHttpError &&
+        err.status === 403 &&
+        err.message.includes("belum diverifikasi")
+      ) {
+        router.push(`/verify?email=${encodeURIComponent(formData.email)}`);
+        return;
+      }
+      setError(
+        err instanceof Error ? err.message : "Email atau password salah"
+      );
     } finally {
       setIsLoading(false);
     }
