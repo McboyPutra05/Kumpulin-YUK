@@ -9,7 +9,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/AuthContext";
-import { BACKEND_DOCS_URL } from "@/lib/api";
 import { LogOut, User, PenTool, Newspaper } from "lucide-react";
 
 export function Navbar() {
@@ -60,15 +59,7 @@ export function Navbar() {
               <PenTool size={15} />
               <span>AI Copywriter</span>
             </Link>
-            <a
-              href={BACKEND_DOCS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-block text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white text-sm transition-colors mr-1"
-            >
-              API Docs
-            </a>
-            
+
             <div className="h-6 w-px bg-gray-200 dark:bg-gray-800 mx-2"></div>
 
             {/* Auth State */}
