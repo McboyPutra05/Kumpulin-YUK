@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "KumpulinYUK! — Berita Indonesia dalam Satu Dashboard",
+  title: "KumpulinYUK!: Agregator Berita & Studio Copywriting",
   description:
-    "Agregator berita Indonesia dari Kompas, Detik, dan Tempo. Baca ringkasan berita harian yang dihasilkan oleh AI dalam satu platform.",
-  keywords: ["berita", "indonesia", "kompas", "detik", "tempo", "agregator"],
+    "Kumpulkan berita dari 5 portal nasional, buat ringkasan beserta draf jurnalistik, dan susun copywriting publikasi dalam satu ruang kerja.",
+  keywords: [
+    "agregator berita",
+    "kompas",
+    "detik",
+    "cnn indonesia",
+    "liputan6",
+    "kumparan",
+    "copywriting",
+  ],
 };
 
 export default function RootLayout({
@@ -22,11 +23,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={inter.variable} suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <body className="antialiased min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <Providers>{children}</Providers>
       </body>
     </html>
   );
 }
-

@@ -1,8 +1,3 @@
-// Skeleton.tsx
-// ------------
-// Komponen loading placeholder yang menampilkan animasi shimmer
-// saat konten masih diambil dari server.
-
 import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
@@ -12,8 +7,9 @@ interface SkeletonProps {
 export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
+      aria-hidden="true"
       className={cn(
-        "animate-pulse rounded-md bg-gray-800",
+        "animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800",
         className
       )}
     />

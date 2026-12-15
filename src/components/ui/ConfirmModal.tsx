@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import { useEffect } from "react";
 import { X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,71 +27,88 @@ export function ConfirmModal({
   isDestructive = false,
   isLoading = false,
 }: ConfirmModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isLoading) {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isLoading, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+    >
+      <div
+        className="absolute inset-0 bg-slate-950/70"
         onClick={isLoading ? undefined : onClose}
+        aria-hidden="true"
       />
-      
-      {/* Modal */}
-      <div className="relative bg-white dark:bg-gray-900 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-800 animate-in zoom-in-95 fade-in duration-200">
+
+      <div className="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-800">
         <div className="p-6">
-          <div className="flex items-start justify-between mb-4">
-            <div className={cn(
-              "flex items-center gap-3",
-              isDestructive ? "text-red-600 dark:text-red-500" : "text-blue-600 dark:text-blue-500"
-            )}>
-              <div className={cn(
-                "p-2 rounded-full",
-                isDestructive ? "bg-red-50 dark:bg-red-500/10" : "bg-blue-50 dark:bg-blue-500/10"
-              )}>
-                <AlertTriangle size={20} />
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="flex items-center gap-3">
+              <div
+                className={cn(
+                  "p-2.5 rounded-lg",
+                  isDestructive
+                    ? "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400"
+                    : "bg-blue-50 text-[#1a56db] dark:bg-blue-950/60 dark:text-blue-400"
+                )}
+              >
+                <AlertTriangle size={20} aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3
+                id="confirm-modal-title"
+                className="text-lg font-bold text-slate-900 dark:text-white"
+              >
                 {title}
               </h3>
             </div>
-            <button 
+            <button
+              type="button"
               onClick={isLoading ? undefined : onClose}
               disabled={isLoading}
-              className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors p-1 disabled:opacity-50"
+              aria-label="Tutup dialog konfirmasi"
+              className="w-11 h-11 -mr-2 -mt-2 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
             >
-              <X size={20} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
-          
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-8">
+
+          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
             {message}
           </p>
-          
-          <div className="flex gap-3 w-full">
+
+          <div className="flex flex-col-reverse sm:flex-row gap-3 w-full">
             <button
+              type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium rounded-xl transition-colors disabled:opacity-50"
+              className="flex-1 min-h-11 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-semibold rounded-lg text-sm transition-colors disabled:opacity-50"
             >
               {cancelText}
             </button>
             <button
+              type="button"
               onClick={onConfirm}
               disabled={isLoading}
               className={cn(
-                "flex-1 py-2.5 text-white font-medium rounded-xl transition-colors disabled:opacity-70 flex items-center justify-center gap-2",
-                isDestructive 
-                  ? "bg-red-600 hover:bg-red-700" 
-                  : "bg-blue-600 hover:bg-blue-700"
+                "flex-1 min-h-11 px-4 text-white font-semibold rounded-lg text-sm transition-colors disabled:opacity-60 flex items-center justify-center gap-2",
+                isDestructive
+                  ? "bg-red-600 hover:bg-red-700 active:bg-red-800"
+                  : "bg-[#1a56db] hover:bg-[#1648b8] active:bg-[#133da0]"
               )}
             >
-              {isLoading && (
-                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-              )}
               {confirmText}
             </button>
           </div>
