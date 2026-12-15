@@ -1,18 +1,17 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Search,
   Layers,
-  Wand2,
   Eye,
   Copy,
   CheckCheck,
   X,
   BookOpen,
-  Zap,
+  MessageSquareQuote,
   Share2,
-  Sparkles,
+  PenTool,
 } from "lucide-react";
 import {
   CopywritingCategory,
@@ -25,23 +24,9 @@ interface TemplateLibraryBrowserProps {
   library: CopywritingLibraryResponse;
   selectedTemplateId?: string | null;
   onSelectTemplate: (template: CopywritingTemplate) => void;
-  onInsertHookPrompt?: (hookText: string) => void;
 }
 
 type BrowserTab = "templates" | "hooks" | "guides";
-
-const CATEGORY_COLORS: Record<string, string> = {
-  PRD: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-  EDU: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  REC: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  EVT: "bg-pink-500/15 text-pink-300 border-pink-500/30",
-  BRD: "bg-violet-500/15 text-violet-300 border-violet-500/30",
-  INF: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-  ENG: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-  EDC: "bg-teal-500/15 text-teal-300 border-teal-500/30",
-  CSR: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  COR: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-};
 
 export function TemplateLibraryBrowser({
   library,
@@ -54,6 +39,20 @@ export function TemplateLibraryBrowser({
   const [previewTemplate, setPreviewTemplate] =
     useState<CopywritingTemplate | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!previewTemplate) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewTemplate(null);
+    };
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("keydown", handleEsc);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [previewTemplate]);
 
   const activeCategory: CopywritingCategory | undefined = useMemo(
     () => library.categories.find((c) => c.id === activeCategoryId),
@@ -96,114 +95,143 @@ export function TemplateLibraryBrowser({
   };
 
   return (
-    <section className="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl overflow-hidden">
-      {/* Frame Header */}
-      <div className="p-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-            <Layers className="w-5 h-5 text-blue-400" />
+    <section
+      aria-label="Pustaka kategori dan template copywriting"
+      className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+    >
+      <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+            <Layers
+              className="w-5 h-5 text-[#1a3a5c] dark:text-slate-200"
+              aria-hidden="true"
+            />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              Kategori & Template Library
-              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+              <span>Kategori & Pustaka Template</span>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#1a56db] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                 {library.total_templates} Template
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              Pilih kategori dan template siap pakai dari Master Copywriting Library untuk langsung diproses oleh Chatbot AI.
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Pilih kerangka template berdasarkan kategori untuk dikaitkan langsung ke meja penyusun di atas.
             </p>
           </div>
         </div>
 
-        {/* Sub-tab switcher */}
-        <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 self-start lg:self-auto">
+        <div
+          role="tablist"
+          aria-label="Tampilan pustaka copywriting"
+          className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 w-full lg:w-auto"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "templates"}
             onClick={() => setActiveTab("templates")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-lg text-xs font-semibold transition-colors",
               activeTab === "templates"
-                ? "bg-blue-600 text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#1a3a5c] text-white"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             )}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            Kategori & Template
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Template</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "hooks"}
             onClick={() => setActiveTab("hooks")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-lg text-xs font-semibold transition-colors",
               activeTab === "hooks"
-                ? "bg-violet-600 text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#1a3a5c] text-white"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             )}
           >
-            <Zap className="w-3.5 h-3.5" />
-            Hook Library
+            <MessageSquareQuote className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Hook Pembuka</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "guides"}
             onClick={() => setActiveTab("guides")}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-lg text-xs font-semibold transition-colors",
               activeTab === "guides"
-                ? "bg-emerald-600 text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#1a3a5c] text-white"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             )}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            Formula & Platform
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Formula & Platform</span>
           </button>
         </div>
       </div>
 
-      {/* TAB 1: KATEGORI & TEMPLATE */}
       {activeTab === "templates" && (
-        <div className="p-5 space-y-5">
-          {/* Search Bar Filter Template + Category Frame */}
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari template (mis: Flash Sale, AIDA, Lowongan, Wisuda)..."
-                className="w-full pl-10 pr-9 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+        <div className="p-4 sm:p-5 space-y-5">
+          <div className="flex flex-col md:flex-row gap-3 md:items-end justify-between">
+            <div className="flex-1 max-w-md">
+              <label
+                htmlFor="template-search-input"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >
+                Cari Template
+              </label>
+              <div className="relative">
+                <Search
+                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+                <input
+                  id="template-search-input"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Misal: Flash Sale, AIDA, Lowongan, Wisuda..."
+                  className="w-full min-h-11 pl-10 pr-11 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-200 placeholder-slate-500 dark:placeholder-slate-400"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Hapus kata kunci pencarian"
+                    className="w-11 h-11 absolute right-0 top-1/2 -translate-y-1/2 inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            <p className="text-xs text-slate-400">
-              Menampilkan <strong className="text-white">{filteredTemplates.length}</strong> template
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Menampilkan{" "}
+              <strong className="text-slate-900 dark:text-white">
+                {filteredTemplates.length}
+              </strong>{" "}
+              template
             </p>
           </div>
 
-          {/* Frame Kategori Copywriting */}
-          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-3">
               Kategori Copywriting ({library.categories.length} Kategori)
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                aria-pressed={activeCategoryId === "all"}
                 onClick={() => setActiveCategoryId("all")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer",
+                  "min-h-11 px-3.5 rounded-lg text-xs font-semibold border transition-colors",
                   activeCategoryId === "all"
-                    ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                    : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white"
+                    ? "bg-[#1a3a5c] text-white border-[#1a3a5c] dark:bg-blue-950/80 dark:border-blue-600 dark:text-blue-200"
+                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500"
                 )}
               >
                 Semua Kategori ({library.total_templates})
@@ -215,22 +243,25 @@ export function TemplateLibraryBrowser({
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveCategoryId(cat.id)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 cursor-pointer",
+                      "min-h-11 px-3.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5",
                       isActive
-                        ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                        : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white"
+                        ? "bg-[#1a3a5c] text-white border-[#1a3a5c] dark:bg-blue-950/80 dark:border-blue-600 dark:text-blue-200"
+                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500"
                     )}
                   >
-                    <span className="font-mono text-[10px] opacity-80">
+                    <span className="font-mono text-[11px] opacity-80">
                       {cat.code}
                     </span>
                     <span>{cat.name}</span>
                     <span
                       className={cn(
-                        "text-[10px] px-1.5 py-0.2 rounded-full",
-                        isActive ? "bg-white/20 text-white" : "bg-slate-800 text-slate-400"
+                        "text-[11px] px-1.5 py-0.5 rounded",
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                       )}
                     >
                       {cat.templates.length}
@@ -241,101 +272,107 @@ export function TemplateLibraryBrowser({
             </div>
 
             {activeCategory && (
-              <p className="mt-3 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
-                <strong className="text-slate-200">{activeCategory.name}:</strong>{" "}
+              <p className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                <strong className="text-slate-900 dark:text-slate-200">
+                  {activeCategory.name}:
+                </strong>{" "}
                 {activeCategory.description}
               </p>
             )}
           </div>
 
-          {/* Grid Templates */}
           {filteredTemplates.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl">
-              <p className="text-sm text-slate-400">
-                Tidak ada template yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;.
+            <div className="text-center py-12 px-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                Template tidak ditemukan
               </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
+                Tidak ada template pada kategori ini yang cocok dengan kata kunci &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveCategoryId("all");
+                }}
+                className="inline-flex items-center justify-center min-h-11 px-4 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              >
+                Tampilkan Semua Template
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredTemplates.map((tpl) => {
-                const codePrefix = tpl.code.split("-")[0];
-                const badgeClass =
-                  CATEGORY_COLORS[codePrefix] ||
-                  "bg-slate-800 text-slate-300 border-slate-700";
                 const isSelected = selectedTemplateId === tpl.id;
 
                 return (
-                  <div
+                  <article
                     key={tpl.id}
                     className={cn(
-                      "flex flex-col justify-between rounded-xl p-4 border transition-all bg-slate-950/60",
+                      "flex flex-col justify-between rounded-xl p-4 sm:p-5 border transition-colors bg-slate-50/70 dark:bg-slate-950/60",
                       isSelected
-                        ? "border-violet-500 ring-2 ring-violet-500/20"
-                        : "border-slate-800 hover:border-slate-700"
+                        ? "border-[#1a56db] dark:border-blue-500 ring-1 ring-[#1a56db] dark:ring-blue-500"
+                        : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                     )}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2.5">
-                        <span
-                          className={cn(
-                            "text-[11px] font-semibold px-2 py-0.5 rounded-md border",
-                            badgeClass
-                          )}
-                        >
+                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#1a3a5c] text-white">
                           {tpl.code}
                         </span>
                         {tpl.formula && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 truncate max-w-[160px]">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#1a56db] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 truncate max-w-[170px]">
                             {tpl.formula}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-sm font-bold text-white mb-1">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
                         {tpl.title}
                       </h3>
-                      <p className="text-[11px] text-slate-400 mb-2">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
                         {tpl.category_name}
                       </p>
 
                       {tpl.goal && (
-                        <p className="text-xs text-slate-300 mb-3 line-clamp-2">
-                          <span className="text-slate-500">Tujuan:</span> {tpl.goal}
+                        <p className="text-xs text-slate-700 dark:text-slate-300 mb-3 line-clamp-2">
+                          <span className="font-semibold">Tujuan:</span>{" "}
+                          {tpl.goal}
                         </p>
                       )}
 
-                      <div className="bg-slate-900/90 border border-slate-800/80 rounded-lg p-3 mb-4">
-                        <pre className="text-[11px] text-slate-400 whitespace-pre-wrap font-sans line-clamp-4 leading-relaxed">
+                      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 mb-4">
+                        <pre className="text-xs text-slate-600 dark:text-slate-400 whitespace-pre-wrap font-sans line-clamp-4 leading-relaxed">
                           {tpl.template_text}
                         </pre>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <div className="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                       <button
                         type="button"
                         onClick={() => setPreviewTemplate(tpl)}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5" />
-                        Lihat Detail
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Detail</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => onSelectTemplate(tpl)}
                         className={cn(
-                          "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                          "flex-1 inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-lg text-xs font-semibold transition-colors",
                           isSelected
-                            ? "bg-violet-600 text-white"
-                            : "bg-violet-600/20 hover:bg-violet-600 text-violet-300 hover:text-white border border-violet-500/30"
+                            ? "bg-[#1a56db] text-white"
+                            : "bg-[#1a3a5c] hover:bg-[#132c47] text-white"
                         )}
                       >
-                        <Wand2 className="w-3.5 h-3.5" />
-                        {isSelected ? "Terpilih" : "Pakai di Chat"}
+                        <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{isSelected ? "Aktif" : "Pakai Template"}</span>
                       </button>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -343,17 +380,19 @@ export function TemplateLibraryBrowser({
         </div>
       )}
 
-      {/* TAB 2: HOOK LIBRARY */}
       {activeTab === "hooks" && (
-        <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           {library.hook_groups.map((group) => (
             <div
               key={group.name}
-              className="rounded-xl p-4 bg-slate-950/70 border border-slate-800 space-y-3"
+              className="rounded-xl p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3"
             >
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Zap className="w-4 h-4 text-amber-400" />
-                {group.name}
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <MessageSquareQuote
+                  className="w-4 h-4 text-[#1a56db] dark:text-blue-400"
+                  aria-hidden="true"
+                />
+                <span>{group.name}</span>
               </h3>
               <ul className="space-y-2">
                 {group.hooks.map((hook, idx) => {
@@ -361,19 +400,23 @@ export function TemplateLibraryBrowser({
                   return (
                     <li
                       key={itemKey}
-                      className="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800/80 text-xs text-slate-300"
+                      className="flex items-center justify-between gap-2 pl-3 pr-1.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300"
                     >
-                      <span>&ldquo;{hook}&rdquo;</span>
+                      <span className="leading-relaxed">&ldquo;{hook}&rdquo;</span>
                       <button
                         type="button"
                         onClick={() => handleCopyText(hook, itemKey)}
-                        className="shrink-0 text-slate-400 hover:text-white p-1 cursor-pointer"
+                        aria-label={`Salin hook ${hook}`}
                         title="Salin hook"
+                        className="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       >
                         {copiedId === itemKey ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          <CheckCheck
+                            className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-4 h-4" aria-hidden="true" />
                         )}
                       </button>
                     </li>
@@ -385,46 +428,52 @@ export function TemplateLibraryBrowser({
         </div>
       )}
 
-      {/* TAB 3: FORMULA, CTA & PANDUAN PLATFORM */}
       {activeTab === "guides" && (
-        <div className="p-5 space-y-6">
+        <div className="p-4 sm:p-5 space-y-6">
           <div>
-            <h3 className="text-sm font-bold text-white mb-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
               Formula Copywriting Profesional
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {library.formulas.map((f) => (
                 <div
                   key={f.name}
-                  className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800"
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
                 >
-                  <span className="inline-block text-xs font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 mb-2">
+                  <span className="inline-block text-xs font-bold px-2.5 py-0.5 rounded bg-[#1a3a5c] text-white mb-2">
                     {f.name}
                   </span>
-                  <p className="text-xs font-medium text-slate-200 mb-1">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-200 mb-1">
                     {f.structure}
                   </p>
-                  <p className="text-[11px] text-slate-400">{f.best_for}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    {f.best_for}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-white mb-3">
-              Panduan Penyesuaian Platform
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+              Panduan Karakteristik Platform
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {library.platforms.map((p) => (
                 <div
                   key={p.platform}
-                  className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800"
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
                 >
-                  <p className="text-sm font-bold text-white mb-1">{p.platform}</p>
-                  <p className="text-xs text-slate-300 mb-1">
-                    <span className="text-slate-500">Karakter:</span> {p.character}
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                    {p.platform}
                   </p>
-                  <p className="text-xs text-emerald-400">Fokus: {p.focus}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 mb-1">
+                    <span className="font-semibold">Karakter:</span>{" "}
+                    {p.character}
+                  </p>
+                  <p className="text-xs font-medium text-[#1a56db] dark:text-blue-400">
+                    Fokus: {p.focus}
+                  </p>
                 </div>
               ))}
             </div>
@@ -432,56 +481,70 @@ export function TemplateLibraryBrowser({
         </div>
       )}
 
-      {/* MODAL PREVIEW TEMPLATE */}
       {previewTemplate && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="template-preview-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75"
           onClick={() => setPreviewTemplate(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between p-5 border-b border-slate-800">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">
+            <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#1a3a5c] text-white">
                     {previewTemplate.code}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-600 dark:text-slate-400">
                     {previewTemplate.category_name}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-white">
+                <h3
+                  id="template-preview-title"
+                  className="text-base sm:text-lg font-bold text-slate-900 dark:text-white"
+                >
                   {previewTemplate.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewTemplate(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                aria-label="Tutup detail template"
+                className="w-11 h-11 -mr-1 -mt-1 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="p-5 overflow-y-auto space-y-4">
-              {previewTemplate.goal && (
-                <div className="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-3">
-                  <strong className="text-white">Tujuan:</strong>{" "}
-                  {previewTemplate.goal}
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
+              {(previewTemplate.goal || previewTemplate.formula) && (
+                <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1">
+                  {previewTemplate.goal && (
+                    <p>
+                      <strong className="text-slate-900 dark:text-white">
+                        Tujuan:
+                      </strong>{" "}
+                      {previewTemplate.goal}
+                    </p>
+                  )}
                   {previewTemplate.formula && (
-                    <span className="block mt-1">
-                      <strong className="text-white">Formula:</strong>{" "}
+                    <p>
+                      <strong className="text-slate-900 dark:text-white">
+                        Formula:
+                      </strong>{" "}
                       {previewTemplate.formula}
-                    </span>
+                    </p>
                   )}
                 </div>
               )}
 
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Struktur Template
                   </span>
                   <button
@@ -489,43 +552,48 @@ export function TemplateLibraryBrowser({
                     onClick={() =>
                       handleCopyText(previewTemplate.template_text, "modal-tpl")
                     }
-                    className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-colors"
                   >
                     {copiedId === "modal-tpl" ? (
                       <>
-                        <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Tersalin</span>
+                        <CheckCheck
+                          className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
+                          aria-hidden="true"
+                        />
+                        <span className="text-emerald-700 dark:text-emerald-300">
+                          Tersalin
+                        </span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Salin Template</span>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Salin Kerangka</span>
                       </>
                     )}
                   </button>
                 </div>
-                <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                <pre className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
                   {previewTemplate.template_text}
                 </pre>
               </div>
 
               {previewTemplate.example_text && (
                 <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">
-                    Contoh Implementasi
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#1a56db] dark:text-blue-400 mb-2">
+                    Contoh Penerapan
                   </span>
-                  <pre className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-800/40 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                  <pre className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
                     {previewTemplate.example_text}
                   </pre>
                 </div>
               )}
             </div>
 
-            <div className="p-4 border-t border-slate-800 bg-slate-900 flex justify-end gap-2">
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col-reverse sm:flex-row justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPreviewTemplate(null)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
+                className="min-h-11 px-4 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
               >
                 Tutup
               </button>
@@ -535,10 +603,10 @@ export function TemplateLibraryBrowser({
                   onSelectTemplate(previewTemplate);
                   setPreviewTemplate(null);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-lg text-xs font-semibold bg-[#1a56db] hover:bg-[#1648b8] text-white transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Gunakan Template Ini di Chatbot
+                <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Pakai di Meja Penyusun</span>
               </button>
             </div>
           </div>

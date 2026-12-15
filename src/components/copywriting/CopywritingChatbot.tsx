@@ -3,17 +3,16 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
-  Sparkles,
   Send,
   Copy,
   CheckCheck,
   Trash2,
   X,
   Loader2,
-  Bot,
+  PenTool,
   User as UserIcon,
-  Wand2,
   AlertCircle,
+  FileText,
 } from "lucide-react";
 import { generateCopywriting } from "@/lib/api";
 import {
@@ -62,10 +61,10 @@ const TONES = [
 ];
 
 const QUICK_SUGGESTIONS = [
-  "Buatkan caption Instagram Flash Sale produk skincare diskon 40% akhir pekan ini",
-  "Buat pengumuman lowongan kerja UI/UX Designer untuk LinkedIn perusahaan teknologi",
-  "Tulis copywriting open registration seminar nasional AI untuk mahasiswa di kampus",
-  "Buat pesan WhatsApp follow-up promo bundling paket kopi untuk pelanggan setia",
+  "Caption Instagram promo akhir pekan produk perawatan kulit diskon 40%",
+  "Pengumuman lowongan UI/UX Designer di LinkedIn untuk perusahaan teknologi",
+  "Pendaftaran seminar nasional jurnalistik bagi mahasiswa kampus",
+  "Pesan WhatsApp penawaran paket langganan kopi untuk pelanggan tetap",
 ];
 
 export function CopywritingChatbot({
@@ -93,7 +92,10 @@ export function CopywritingChatbot({
 
   useEffect(() => {
     if (messages.length > 0) {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      chatEndRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     }
   }, [messages]);
 
@@ -116,7 +118,10 @@ export function CopywritingChatbot({
       ]);
     },
     onError: (err: Error) => {
-      setErrorMsg(err.message || "Gagal menghasilkan copywriting. Pastikan backend berjalan.");
+      setErrorMsg(
+        err.message ||
+          "Gagal menyusun copywriting. Pastikan server backend aktif."
+      );
     },
   });
 
@@ -174,23 +179,20 @@ export function CopywritingChatbot({
   return (
     <section
       id="copywriting-chatbot"
-      className="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden mb-8"
+      aria-label="Asisten penyusun copywriting"
+      className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden mb-8"
     >
-      {/* Top Bar Info */}
-      <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-violet-950/40 via-slate-900 to-blue-950/40">
+      <div className="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-900/30">
-            <Sparkles className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-lg bg-[#1a3a5c] flex items-center justify-center shrink-0">
+            <PenTool className="w-4 h-4 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-white flex items-center gap-2">
-              Chatbot AI Copywriter
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                Gemini AI
-              </span>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Meja Penyusun Copywriting
             </h2>
-            <p className="text-xs text-slate-400">
-              Tuliskan brief produk, event, atau konten Anda — AI akan meracik copy sesuai Master Template Library.
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Tuliskan brief produk, agenda, atau pengumuman Anda, lalu sesuaikan platform dan formulanya.
             </p>
           </div>
         </div>
@@ -199,119 +201,139 @@ export function CopywritingChatbot({
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-red-400 px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 transition-colors"
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            Reset Chat
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Bersihkan Percakapan</span>
           </button>
         )}
       </div>
 
-      {/* Parameter Selectors + Selected Template */}
-      <div className="px-5 py-3 bg-slate-900/60 border-b border-slate-800/80 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-400">Platform:</label>
-          <select
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value)}
-            className="text-xs bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500"
-          >
-            {PLATFORMS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="px-4 sm:px-5 py-4 bg-white dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label
+              htmlFor="copy-platform-select"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Target Platform
+            </label>
+            <select
+              id="copy-platform-select"
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value)}
+              className="w-full min-h-11 text-xs font-medium bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 rounded-lg px-3"
+            >
+              {PLATFORMS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-400">Formula:</label>
-          <select
-            value={formula}
-            onChange={(e) => setFormula(e.target.value)}
-            className="text-xs bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500"
-          >
-            {FORMULAS.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div>
+            <label
+              htmlFor="copy-formula-select"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Formula Copywriting
+            </label>
+            <select
+              id="copy-formula-select"
+              value={formula}
+              onChange={(e) => setFormula(e.target.value)}
+              className="w-full min-h-11 text-xs font-medium bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 rounded-lg px-3"
+            >
+              {FORMULAS.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-400">Tone:</label>
-          <select
-            value={tone}
-            onChange={(e) => setTone(e.target.value)}
-            className="text-xs bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500"
-          >
-            {TONES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label
+              htmlFor="copy-tone-select"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Gaya Bahasa
+            </label>
+            <select
+              id="copy-tone-select"
+              value={tone}
+              onChange={(e) => setTone(e.target.value)}
+              className="w-full min-h-11 text-xs font-medium bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 rounded-lg px-3"
+            >
+              {TONES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {selectedTemplate && (
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/40 text-violet-200 text-xs">
-            <Wand2 className="w-3.5 h-3.5 text-violet-400" />
-            <span>
-              Template: <strong>{selectedTemplate.code}</strong> ({selectedTemplate.title})
-            </span>
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[#1a3a5c] dark:text-blue-200 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Template aktif: <strong>{selectedTemplate.code}</strong> ({selectedTemplate.title})
+              </span>
+            </div>
             <button
               type="button"
               onClick={onClearTemplate}
-              className="hover:text-white ml-1 cursor-pointer"
-              title="Hapus pilihan template"
+              aria-label="Lepas pilihan template"
+              className="w-9 h-9 -my-1 inline-flex items-center justify-center rounded-md hover:bg-blue-100 dark:hover:bg-blue-900/60 shrink-0"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
 
-      {/* Chat Messages Area (muncul jika sudah ada percakapan atau sedang loading) */}
       {(messages.length > 0 || mutation.isPending) && (
-        <div className="max-h-[460px] overflow-y-auto px-5 py-4 space-y-4 bg-slate-950/50 border-b border-slate-800">
+        <div className="max-h-[480px] overflow-y-auto px-4 sm:px-5 py-4 space-y-4 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800">
           {messages.map((msg, idx) => (
             <div
               key={idx}
               className={cn(
-                "flex gap-3",
+                "flex gap-2.5 sm:gap-3",
                 msg.role === "user" ? "justify-end" : "justify-start"
               )}
             >
               {msg.role === "assistant" && (
-                <div className="w-8 h-8 rounded-lg bg-violet-600/20 border border-violet-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <Bot className="w-4 h-4 text-violet-400" />
+                <div className="hidden sm:flex w-8 h-8 rounded-lg bg-[#1a3a5c] text-white items-center justify-center shrink-0 mt-0.5">
+                  <PenTool className="w-4 h-4" aria-hidden="true" />
                 </div>
               )}
 
               <div
                 className={cn(
-                  "rounded-xl px-4 py-3 text-sm max-w-[85%]",
+                  "rounded-xl px-4 py-3 text-sm",
                   msg.role === "user"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-900 border border-slate-800 text-slate-200 w-full"
+                    ? "bg-[#1a3a5c] text-white max-w-[90%] sm:max-w-[80%]"
+                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 w-full"
                 )}
               >
                 {msg.role === "assistant" && msg.meta && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {msg.meta.used_template_title && (
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                           {msg.meta.used_template_title}
                         </span>
                       )}
                       {msg.meta.formula && (
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#1a56db] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                           Formula: {msg.meta.formula}
                         </span>
                       )}
                       {msg.meta.platform && (
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           {msg.meta.platform}
                         </span>
                       )}
@@ -320,43 +342,48 @@ export function CopywritingChatbot({
                     <button
                       type="button"
                       onClick={() => handleCopy(msg.content, idx)}
-                      className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-colors"
                     >
                       {copiedIndex === idx ? (
                         <>
-                          <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-emerald-400">Tersalin</span>
+                          <CheckCheck
+                            className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
+                          <span className="text-emerald-700 dark:text-emerald-300">
+                            Tersalin
+                          </span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Salin</span>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Salin Naskah</span>
                         </>
                       )}
                     </button>
                   </div>
                 )}
 
-                <div className="whitespace-pre-wrap leading-relaxed font-sans">
+                <div className="whitespace-pre-wrap leading-relaxed break-words">
                   {msg.content}
                 </div>
               </div>
 
               {msg.role === "user" && (
-                <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <UserIcon className="w-4 h-4 text-blue-400" />
+                <div className="hidden sm:flex w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 items-center justify-center shrink-0 mt-0.5">
+                  <UserIcon className="w-4 h-4" aria-hidden="true" />
                 </div>
               )}
             </div>
           ))}
 
           {mutation.isPending && (
-            <div className="flex gap-3 justify-start">
-              <div className="w-8 h-8 rounded-lg bg-violet-600/20 border border-violet-500/30 flex items-center justify-center shrink-0">
-                <Loader2 className="w-4 h-4 text-violet-400 animate-spin" />
+            <div className="flex gap-3 justify-start" aria-live="polite">
+              <div className="w-8 h-8 rounded-lg bg-[#1a3a5c] text-white flex items-center justify-center shrink-0">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               </div>
-              <div className="rounded-xl px-4 py-3 text-sm bg-slate-900 border border-slate-800 text-slate-400">
-                Gemini AI sedang mempelajari template & menyusun copywriting terbaik untuk Anda...
+              <div className="rounded-xl px-4 py-3 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                Menyusun draf copywriting berdasarkan struktur pustaka template...
               </div>
             </div>
           )}
@@ -365,17 +392,29 @@ export function CopywritingChatbot({
         </div>
       )}
 
-      {/* Search Bar / Chatbot Input */}
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         {errorMsg && (
-          <div className="mb-3 flex items-center gap-2 text-xs text-red-300 bg-red-950/50 border border-red-800/60 px-3.5 py-2.5 rounded-lg">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+          <div
+            role="alert"
+            className="mb-3 flex items-start gap-2 text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 px-3.5 py-2.5 rounded-lg"
+          >
+            <AlertCircle
+              className="w-4 h-4 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        <div className="relative flex flex-col sm:flex-row gap-3 items-stretch sm:items-end bg-slate-950 border border-slate-700/80 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20 rounded-xl p-3 transition-all">
+        <label
+          htmlFor="copywriting-brief-input"
+          className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2"
+        >
+          Brief Konten
+        </label>
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3">
           <textarea
+            id="copywriting-brief-input"
             ref={inputRef}
             rows={2}
             value={prompt}
@@ -383,10 +422,10 @@ export function CopywritingChatbot({
             onKeyDown={handleKeyDown}
             placeholder={
               selectedTemplate
-                ? `Ketik detail produk/topik untuk template "${selectedTemplate.title}" (mis: nama brand, promo, tanggal, CTA)...`
-                : "Cari atau jelaskan copywriting yang Anda butuhkan... (contoh: Buatkan caption promo launching produk kopi susu untuk Instagram)"
+                ? `Tulis detail produk/agenda untuk template "${selectedTemplate.title}" (nama brand, keunggulan, jadwal, kontak)...`
+                : "Jelaskan kebutuhan copywriting Anda (contoh: Caption peluncuran menu kopi susu ukuran 1 liter untuk Instagram)..."
             }
-            className="w-full bg-transparent text-sm text-white placeholder-slate-500 resize-none focus:outline-none leading-relaxed"
+            className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 resize-none focus:outline-none leading-relaxed"
           />
 
           <button
@@ -394,41 +433,44 @@ export function CopywritingChatbot({
             onClick={() => handleSubmit()}
             disabled={!prompt.trim() || mutation.isPending}
             className={cn(
-              "shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer",
+              "shrink-0 inline-flex items-center justify-center gap-2 px-5 min-h-11 rounded-lg text-sm font-semibold transition-colors",
               prompt.trim() && !mutation.isPending
-                ? "bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white shadow-lg shadow-violet-900/30"
-                : "bg-slate-800 text-slate-500 cursor-not-allowed"
+                ? "bg-[#1a56db] hover:bg-[#1648b8] active:bg-[#133da0] text-white"
+                : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
             )}
           >
             {mutation.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Generating...</span>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Menyusun...</span>
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" />
-                <span>Generate Copy</span>
+                <Send className="w-4 h-4" aria-hidden="true" />
+                <span>Susun Copy</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Quick Prompts */}
         {messages.length === 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-slate-500">Coba prompt cepat:</span>
-            {QUICK_SUGGESTIONS.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleSubmit(item)}
-                disabled={mutation.isPending}
-                className="text-xs text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 px-3 py-1 rounded-full transition-colors text-left cursor-pointer"
-              >
-                {item}
-              </button>
-            ))}
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
+              Contoh brief siap pakai:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {QUICK_SUGGESTIONS.map((item, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleSubmit(item)}
+                  disabled={mutation.isPending}
+                  className="min-h-11 px-3.5 py-2 rounded-lg text-xs text-left font-medium text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
