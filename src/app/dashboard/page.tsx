@@ -1,10 +1,5 @@
 "use client";
 
-// dashboard/page.tsx
-// ------------------
-// Halaman utama dashboard News Aggregator.
-// Menampilkan date picker, source filter, scrape panel, dan daftar artikel.
-
 import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { DatePicker } from "@/components/DatePicker";
@@ -12,10 +7,13 @@ import { SourceFilter } from "@/components/SourceFilter";
 import { CategoryFilter } from "@/components/CategoryFilter";
 import { ArticleList } from "@/components/ArticleList";
 import { ScrapePanel } from "@/components/ScrapePanel";
-import { ArticleFilters, ArticleSource, ArticleCategory } from "@/types/article";
+import {
+  ArticleFilters,
+  ArticleSource,
+  ArticleCategory,
+} from "@/types/article";
 
 export default function DashboardPage() {
-  // State filter yang dikontrol oleh komponen ini (lifting state up)
   const [filters, setFilters] = useState<ArticleFilters>({
     date: undefined,
     source: "all",
@@ -40,37 +38,43 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">
-            Dashboard Berita
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mb-6 sm:mb-8 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-1.5">
+            Meja Redaksi Berita
           </h1>
-          <p className="text-slate-400">
-            Pilih tanggal, lalu scrape artikel berita dari portal Indonesia.
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Pilih tanggal terbit, sumber portal, dan rubrik untuk mengambil atau menyaring berita nasional.
           </p>
         </div>
 
-        {/* Filter Bar */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-          <DatePicker
-            selectedDate={filters.date}
-            onDateChange={handleDateChange}
-          />
-          <SourceFilter
-            selectedSource={filters.source}
-            onSourceChange={handleSourceChange}
-          />
-          <CategoryFilter
-            selectedCategories={filters.category}
-            onCategoryChange={handleCategoryChange}
-          />
-        </div>
+        <section
+          aria-label="Filter artikel berita"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6"
+        >
+          <div className="lg:col-span-4">
+            <DatePicker
+              selectedDate={filters.date}
+              onDateChange={handleDateChange}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <SourceFilter
+              selectedSource={filters.source}
+              onSourceChange={handleSourceChange}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <CategoryFilter
+              selectedCategories={filters.category}
+              onCategoryChange={handleCategoryChange}
+            />
+          </div>
+        </section>
 
-        {/* Panel Scraping — terintegrasi dengan tanggal yang dipilih */}
         <ScrapePanel
           defaultDate={filters.date}
           selectedSource={filters.source}
@@ -78,7 +82,6 @@ export default function DashboardPage() {
           onScrapeDone={() => setFilters((prev) => ({ ...prev, page: 1 }))}
         />
 
-        {/* Daftar Artikel */}
         <ArticleList filters={filters} onPageChange={handlePageChange} />
       </main>
     </div>

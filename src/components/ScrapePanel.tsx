@@ -1,51 +1,46 @@
 "use client";
 
-// ScrapePanel.tsx
-// ---------------
-// Komponen panel untuk men-trigger proses scraping dari UI.
-// User memilih tanggal lalu klik "Scrape Sekarang" — backend akan
-// mengambil artikel dari portal berita dan menyimpannya ke database.
-
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { id as localeId } from "date-fns/locale";
 import { triggerScrape } from "@/lib/api";
-import { ArticleSource, ScrapeRequest, ScrapeStatusResponse, ArticleCategory } from "@/types/article";
+import {
+  ArticleSource,
+  ScrapeRequest,
+  ScrapeStatusResponse,
+  ArticleCategory,
+} from "@/types/article";
 import { cn } from "@/lib/utils";
-import { Download, Loader2, CheckCircle2, XCircle, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { Download, Loader2, CheckCircle2, XCircle, Info } from "lucide-react";
 
 interface ScrapePanelProps {
-  /** Tanggal yang sedang aktif di filter dashboard — jadi default tanggal scrape */
   defaultDate?: Date;
   selectedSource: ArticleSource | "all";
   selectedCategories: ArticleCategory[] | "all";
-  /** Callback setelah scraping selesai, agar daftar artikel auto-refresh */
   onScrapeDone?: () => void;
 }
 
-const ALL_SOURCES: ArticleSource[] = ["kompas", "detik", "cnnindonesia", "liputan6", "kumparan"];
+const ALL_SOURCES: ArticleSource[] = [
+  "kompas",
+  "detik",
+  "cnnindonesia",
+  "liputan6",
+  "kumparan",
+];
 
-const SOURCE_LABELS: Record<ArticleSource, string> = {
-  kompas: "Kompas.com",
-  detik: "Detik.com",
-  cnnindonesia: "CNN Indonesia",
-  liputan6: "Liputan6",
-  kumparan: "Kumparan",
-};
-
-export function ScrapePanel({ defaultDate, selectedSource, selectedCategories, onScrapeDone }: ScrapePanelProps) {
+export function ScrapePanel({
+  defaultDate,
+  selectedSource,
+  selectedCategories,
+  onScrapeDone,
+}: ScrapePanelProps) {
   const queryClient = useQueryClient();
-
-  // State lokal panel
   const [result, setResult] = useState<ScrapeStatusResponse | null>(null);
 
-  // TanStack Query mutation untuk POST /scrape
   const mutation = useMutation<ScrapeStatusResponse, Error, ScrapeRequest>({
     mutationFn: triggerScrape,
     onSuccess: (data) => {
       setResult(data);
-      // Invalidate semua cache artikel agar daftar otomatis refresh
       queryClient.invalidateQueries({ queryKey: ["articles"] });
       onScrapeDone?.();
     },
@@ -53,7 +48,9 @@ export function ScrapePanel({ defaultDate, selectedSource, selectedCategories, o
       setResult({
         task_id: "error",
         status: "failed",
-        message: error.message || "Gagal terhubung ke backend. Pastikan server berjalan.",
+        message:
+          error.message ||
+          "Gagal terhubung ke server backend. Pastikan API aktif.",
         articles_scraped: 0,
         articles_summarized: 0,
       });
@@ -62,11 +59,13 @@ export function ScrapePanel({ defaultDate, selectedSource, selectedCategories, o
 
   const handleScrape = () => {
     if (!defaultDate) return;
-    setResult(null); // Reset hasil sebelumnya
-    
-    const sourcesToScrape = selectedSource === "all" ? ALL_SOURCES : [selectedSource];
-    const categoriesToScrape = selectedCategories === "all" ? undefined : selectedCategories;
-    
+    setResult(null);
+
+    const sourcesToScrape =
+      selectedSource === "all" ? ALL_SOURCES : [selectedSource];
+    const categoriesToScrape =
+      selectedCategories === "all" ? undefined : selectedCategories;
+
     mutation.mutate({
       date: format(defaultDate, "yyyy-MM-dd"),
       sources: sourcesToScrape,
@@ -77,73 +76,77 @@ export function ScrapePanel({ defaultDate, selectedSource, selectedCategories, o
   const isLoading = mutation.isPending;
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-      {/* Kiri: Deskripsi */}
-      <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center border border-slate-700 flex-shrink-0">
-          <Download className="w-5 h-5 text-slate-300" />
+    <section
+      aria-label="Panel pengambilan berita"
+      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:px-5 sm:py-4 mb-8 space-y-3"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+            <Download
+              className="w-5 h-5 text-[#1a3a5c] dark:text-slate-200"
+              aria-hidden="true"
+            />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Ambil Artikel Baru
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {defaultDate
+                ? `Siap mengambil berita terbitan ${format(defaultDate, "yyyy-MM-dd")} sesuai filter portal & rubrik.`
+                : "Pilih tanggal terbit di atas terlebih dahulu untuk mengaktifkan tombol pengambilan."}
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-base font-semibold text-white">Scrape Artikel Baru</h2>
-          <p className="text-sm text-slate-400">
-            Update basis data dengan berita terkini dari sumber yang dipilih.
-          </p>
-        </div>
-      </div>
 
-      {/* Kanan: Tombol & Status */}
-      <div className="flex flex-col items-end gap-2 w-full sm:w-auto">
         <button
+          type="button"
           onClick={handleScrape}
           disabled={isLoading || !defaultDate}
           className={cn(
-            "flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all w-full sm:w-auto",
-            "bg-[#c3d2ff] hover:bg-blue-200 text-blue-900",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
+            "inline-flex items-center justify-center gap-2 px-5 min-h-11 rounded-lg text-sm font-semibold transition-colors w-full sm:w-auto shrink-0",
+            isLoading || !defaultDate
+              ? "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+              : "bg-[#1a56db] hover:bg-[#1648b8] active:bg-[#133da0] text-white"
           )}
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Scraping...</span>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>Memulai Pengambilan...</span>
             </>
           ) : (
-            <>
-              <span>Mulai Scrape &rarr;</span>
-            </>
+            <span>Mulai Scrape Berita</span>
           )}
         </button>
-
-        {!defaultDate && (
-          <p className="text-[11px] text-amber-400">
-            ⚠️ Pilih tanggal di filter atas sebelum scraping.
-          </p>
-        )}
-
-        {/* Notifikasi Hasil */}
-        {result && (
-          <div className="text-right">
-            {result.status === "failed" ? (
-              <div className="flex items-center gap-1.5 text-xs text-red-400 justify-end">
-                <XCircle className="w-4 h-4" />
-                <span>{result.message}</span>
-              </div>
-            ) : result.status === "pending" ? (
-              <div className="flex items-center gap-1.5 text-xs text-blue-400 justify-end">
-                <Info className="w-4 h-4" />
-                <span>{result.message}</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 text-xs text-emerald-400 justify-end">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>
-                  {result.articles_scraped} artikel baru berhasil disimpan.
-                </span>
-              </div>
-            )}
-          </div>
-        )}
       </div>
-    </div>
+
+      {result && (
+        <div
+          role="status"
+          className={cn(
+            "flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-xs border",
+            result.status === "failed"
+              ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
+              : result.status === "pending"
+                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/60 text-[#1a3a5c] dark:text-blue-200"
+                : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-800 dark:text-emerald-300"
+          )}
+        >
+          {result.status === "failed" ? (
+            <XCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          ) : result.status === "pending" ? (
+            <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <CheckCircle2
+              className="w-4 h-4 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+          )}
+          <span>{result.message}</span>
+        </div>
+      )}
+    </section>
   );
 }

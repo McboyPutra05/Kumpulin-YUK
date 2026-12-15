@@ -1,12 +1,7 @@
-// GeneratedArticleModal.tsx
-// -------------------------
-// Modal untuk menampilkan artikel berita yang telah digenerate oleh AI.
-// Mendukung copy-to-clipboard dan tampilan yang rapi.
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X, Copy, CheckCheck, Newspaper, Sparkles } from "lucide-react";
+import { X, Copy, CheckCheck, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GeneratedArticleModalProps {
@@ -25,14 +20,12 @@ export function GeneratedArticleModal({
   const [copied, setCopied] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Tutup modal saat klik overlay (di luar modal)
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === overlayRef.current) {
       onClose();
     }
   };
 
-  // Tutup modal saat tekan Escape
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -50,24 +43,20 @@ export function GeneratedArticleModal({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(generatedContent);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback untuk browser lama
       const textArea = document.createElement("textarea");
       textArea.value = generatedContent;
       document.body.appendChild(textArea);
       textArea.select();
       document.execCommand("copy");
       document.body.removeChild(textArea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (!isOpen) return null;
 
-  // Pisahkan judul (baris pertama) dan isi artikel
   const lines = generatedContent.split("\n").filter((l) => l.trim() !== "");
   const titleLine = lines[0] || "";
   const bodyLines = lines.slice(1);
@@ -76,150 +65,123 @@ export function GeneratedArticleModal({
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0, 0, 0, 0.75)", backdropFilter: "blur(4px)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="generated-article-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75"
     >
-      <div
-        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-2xl"
-      >
-        {/* Header */}
-        <div
-          className="flex items-start justify-between p-5 shrink-0 border-b border-gray-100 dark:border-gray-800"
-        >
+      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
+        <div className="flex items-start justify-between gap-3 p-4 sm:p-5 shrink-0 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-violet-100 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-500/40"
-            >
-              <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+            <div className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60">
+              <FileText
+                className="w-4 h-4 text-[#1a56db] dark:text-blue-400"
+                aria-hidden="true"
+              />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium mb-0.5 text-violet-600 dark:text-violet-400">
-                Artikel Hasil Generate AI
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#1a56db] dark:text-blue-400">
+                Draf Artikel Jurnalistik
               </p>
               <p
-                className="text-sm font-semibold truncate text-gray-900 dark:text-gray-300"
+                id="generated-article-modal-title"
+                className="text-sm font-semibold truncate text-slate-900 dark:text-slate-200"
                 title={articleTitle}
               >
-                {articleTitle}
+                Sumber: {articleTitle}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 ml-3 shrink-0">
-            {/* Tombol Copy */}
-            <button
-              onClick={handleCopy}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border",
-                copied 
-                  ? "bg-emerald-100 dark:bg-emerald-900/40 border-emerald-300 dark:border-emerald-600 text-emerald-700 dark:text-emerald-400"
-                  : "bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
-              )}
-              title="Salin teks artikel"
-            >
-              {copied ? (
-                <>
-                  <CheckCheck className="w-3.5 h-3.5" />
-                  <span>Tersalin!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Salin</span>
-                </>
-              )}
-            </button>
-
-            {/* Tombol Tutup */}
-            <button
-              onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-200 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
-              title="Tutup"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup draf artikel"
+            className="shrink-0 w-11 h-11 -mr-1 -mt-1 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Konten Artikel */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {/* Judul Artikel yang Digenerate */}
+        <div className="overflow-y-auto p-4 sm:p-6 flex-1 space-y-4">
           {titleLine && (
-            <div className="mb-5">
-              <div
-                className="flex items-center gap-1.5 text-xs mb-2 text-gray-500 dark:text-gray-400"
-              >
-                <Newspaper className="w-3 h-3" />
-                <span>Judul</span>
-              </div>
-              <h2
-                className="text-xl font-bold leading-snug text-gray-900 dark:text-gray-50"
-              >
-                {titleLine.replace(/^\*+|\*+$/g, "").replace(/^#+\s*/, "").trim()}
-              </h2>
-            </div>
+            <h2 className="text-lg sm:text-xl font-bold leading-snug text-slate-900 dark:text-white pb-4 border-b border-slate-200 dark:border-slate-800">
+              {titleLine.replace(/^#+\s*/, "")}
+            </h2>
           )}
 
-          {/* Divider */}
-          <div
-            className="mb-5 border-t border-gray-200 dark:border-gray-800"
-          />
-
-          {/* Isi Artikel */}
-          <div className="space-y-4">
-            {bodyLines.map((line, i) => {
-              const cleaned = line.trim();
-              if (!cleaned) return null;
-
-              // Deteksi heading markdown (## atau **judul**)
-              if (cleaned.startsWith("##")) {
+          <div className="space-y-3">
+            {bodyLines.map((paragraph, idx) => {
+              const trimmed = paragraph.trim();
+              if (trimmed.startsWith("## ") || trimmed.startsWith("### ")) {
                 return (
                   <h3
-                    key={i}
-                    className="text-base font-semibold mt-2 text-gray-800 dark:text-gray-200"
+                    key={idx}
+                    className="text-base font-semibold pt-2 text-slate-800 dark:text-slate-200"
                   >
-                    {cleaned.replace(/^#+\s*/, "")}
+                    {trimmed.replace(/^#+\s*/, "")}
                   </h3>
                 );
               }
-
-              // Deteksi kutipan langsung (diawali tanda kutip)
-              if (cleaned.startsWith('"') || cleaned.startsWith("\u201c")) {
+              if (trimmed.startsWith('"') || trimmed.startsWith("\u201C")) {
                 return (
                   <blockquote
-                    key={i}
-                    className="pl-4 italic border-l-[3px] border-violet-600 dark:border-violet-500 text-violet-800 dark:text-violet-300"
+                    key={idx}
+                    className="pl-4 py-1 text-sm italic leading-relaxed border-l-2 border-[#1a56db] dark:border-blue-400 text-slate-700 dark:text-slate-300"
                   >
-                    {cleaned}
+                    {trimmed}
                   </blockquote>
                 );
               }
-
               return (
                 <p
-                  key={i}
-                  className="text-sm leading-relaxed text-gray-700 dark:text-gray-300"
+                  key={idx}
+                  className="text-sm leading-relaxed text-slate-700 dark:text-slate-300"
                 >
-                  {cleaned}
+                  {trimmed}
                 </p>
               );
             })}
           </div>
         </div>
 
-        {/* Footer */}
-        <div
-          className="px-6 py-3 flex items-center justify-between shrink-0 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-[#0d1117]"
-        >
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Digenerate oleh Gemini AI · Jangan lupa verifikasi fakta sebelum publikasi.
-          </p>
-          <button
-            onClick={onClose}
-            className="text-xs px-3 py-1.5 rounded-lg transition-colors bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-          >
-            Tutup
-          </button>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Periksa kembali akurasi kutipan dan data sebelum publikasi.
+          </span>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={cn(
+                "inline-flex items-center gap-1.5 text-xs font-semibold px-4 min-h-11 rounded-lg border transition-colors",
+                copied
+                  ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700"
+                  : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+              )}
+            >
+              {copied ? (
+                <>
+                  <CheckCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <span>Salin Artikel</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs font-semibold px-4 min-h-11 rounded-lg bg-[#1a3a5c] hover:bg-[#132c47] text-white transition-colors"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       </div>
     </div>

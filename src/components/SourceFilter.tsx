@@ -1,12 +1,7 @@
 "use client";
 
-// SourceFilter.tsx
-// ----------------
-// Komponen filter untuk memilih portal berita sumber.
-// Menampilkan tombol toggle untuk setiap sumber.
-
 import { ArticleSource } from "@/types/article";
-import { cn, getSourceColor, getSourceLabel } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface SourceFilterProps {
   selectedSource: ArticleSource | "all";
@@ -14,7 +9,7 @@ interface SourceFilterProps {
 }
 
 const SOURCES: Array<{ value: ArticleSource | "all"; label: string }> = [
-  { value: "all", label: "Semua Sumber" },
+  { value: "all", label: "Semua Portal" },
   { value: "kompas", label: "Kompas.com" },
   { value: "detik", label: "Detik.com" },
   { value: "cnnindonesia", label: "CNN Indonesia" },
@@ -22,12 +17,22 @@ const SOURCES: Array<{ value: ArticleSource | "all"; label: string }> = [
   { value: "kumparan", label: "Kumparan" },
 ];
 
-export function SourceFilter({ selectedSource, onSourceChange }: SourceFilterProps) {
+export function SourceFilter({
+  selectedSource,
+  onSourceChange,
+}: SourceFilterProps) {
   return (
-    <div className="flex flex-col w-full bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">
-        Sumber Berita
-      </label>
+    <div
+      role="group"
+      aria-labelledby="source-filter-label"
+      className="flex flex-col h-full w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"
+    >
+      <span
+        id="source-filter-label"
+        className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5"
+      >
+        Sumber Portal
+      </span>
       <div className="flex items-center gap-2 flex-wrap">
         {SOURCES.map((source) => {
           const isSelected = selectedSource === source.value;
@@ -35,12 +40,14 @@ export function SourceFilter({ selectedSource, onSourceChange }: SourceFilterPro
             <button
               key={source.value}
               id={`source-filter-${source.value}`}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => onSourceChange(source.value)}
               className={cn(
-                "px-4 py-1.5 rounded-full text-xs font-medium border transition-all",
+                "min-h-11 px-3.5 rounded-lg text-xs font-semibold border transition-colors",
                 isSelected
-                  ? "bg-blue-500/20 border-blue-500/50 text-blue-400"
-                  : "bg-transparent border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                  ? "bg-[#1a3a5c] border-[#1a3a5c] text-white dark:bg-blue-950/80 dark:border-blue-600 dark:text-blue-200"
+                  : "bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white"
               )}
             >
               {source.label}
