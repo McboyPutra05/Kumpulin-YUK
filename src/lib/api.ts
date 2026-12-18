@@ -133,6 +133,26 @@ export async function resendVerificationCode(
   });
 }
 
+export async function requestPasswordReset(
+  email: string
+): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function confirmPasswordReset(payload: {
+  email: string;
+  code: string;
+  new_password: string;
+}): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchCurrentUser(): Promise<User> {
   return apiFetch<User>("/auth/me");
 }

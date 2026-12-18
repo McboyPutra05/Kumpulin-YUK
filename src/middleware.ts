@@ -43,9 +43,11 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Jika user sudah login dan aktif, cegah mengakses kembali halaman login atau register
+  // 2. Jika user sudah login dan aktif, cegah mengakses kembali halaman login, register, atau forgot-password
   if (
-    (pathname === "/login" || pathname === "/register") &&
+    (pathname === "/login" ||
+      pathname === "/register" ||
+      pathname === "/forgot-password") &&
     token &&
     !isTimedOut
   ) {
@@ -57,5 +59,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/login", "/register", "/forgot-password"],
 };
