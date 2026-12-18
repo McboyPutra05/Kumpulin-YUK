@@ -5,10 +5,8 @@ import { Article } from "@/types/article";
 import { cn, formatDateIndonesian, getSourceLabel } from "@/lib/utils";
 import {
   ExternalLink,
-  Clock,
   Loader2,
   FileText,
-  Tag,
   AlignLeft,
   Trash2,
   AlertCircle,
@@ -20,10 +18,15 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 interface ArticleCardProps {
   article: Article;
+  featured?: boolean;
   className?: string;
 }
 
-export function ArticleCard({ article, className }: ArticleCardProps) {
+export function ArticleCard({
+  article,
+  featured = false,
+  className,
+}: ArticleCardProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [generatedContent, setGeneratedContent] = useState<string>(
@@ -115,61 +118,68 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
     <>
       <article
         className={cn(
-          "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6",
-          "hover:border-slate-300 dark:hover:border-slate-700 transition-colors",
-          "flex flex-col",
+          "bg-white dark:bg-slate-900 border border-[#dcd8ce] dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col transition-colors",
+          featured &&
+            "md:col-span-2 border-t-4 border-t-[#1a3a5c] dark:border-t-blue-500",
           className
         )}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#ece8df] dark:border-slate-800/80 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#1a3a5c] text-white uppercase tracking-wide">
+            {featured && (
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1a56db] text-white">
+                Sorotan Utama
+              </span>
+            )}
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#1a3a5c] dark:text-blue-300">
               {getSourceLabel(article.source)}
             </span>
             {article.category && (
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 capitalize">
-                {article.category}
-              </span>
+              <>
+                <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 capitalize">
+                  {article.category}
+                </span>
+              </>
             )}
           </div>
-          <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs">
-            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-            <time dateTime={article.published_date}>
-              {formatDateIndonesian(article.published_date)}
-            </time>
-          </div>
+          <time
+            dateTime={article.published_date}
+            className="font-mono text-[11px] text-slate-500 dark:text-slate-400"
+          >
+            {formatDateIndonesian(article.published_date)}
+          </time>
         </div>
 
-        <h3 className="text-slate-900 dark:text-white font-bold text-base sm:text-[17px] leading-snug mb-3 line-clamp-3">
+        <h3
+          className={cn(
+            "font-editorial font-bold text-slate-900 dark:text-white leading-[1.3] mb-3",
+            featured ? "text-xl sm:text-2xl" : "text-lg"
+          )}
+        >
           {article.title}
         </h3>
 
         {isSummarized && summary ? (
-          <div className="mb-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1a56db] dark:text-blue-400 mb-1.5">
-              <AlignLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Ringkasan</span>
-            </div>
-            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+          <div className="mb-4 pl-3.5 pr-3 py-2.5 rounded-r-lg bg-[#f5f3ed] dark:bg-slate-950 border-l-2 border-[#1a3a5c] dark:border-blue-400">
+            <p className="text-slate-800 dark:text-slate-200 text-sm leading-[1.65]">
               {summary}
             </p>
           </div>
         ) : (
-          <p className="text-slate-500 dark:text-slate-400 text-sm mb-4 leading-relaxed">
-            Belum ada ringkasan. Gunakan tombol Ringkas di bawah untuk membuat intisari 140 karakter.
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mb-4 leading-relaxed">
+            Intisari belum dibuat. Tekan tombol <strong>Ringkas</strong> untuk mengekstrak pokok berita 140 karakter.
           </p>
         )}
 
         {isSummarized && tags && tags.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap mb-4">
-            <Tag
-              className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0"
-              aria-hidden="true"
-            />
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-block text-xs px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-[#1a56db] dark:text-blue-300 border border-blue-200/70 dark:border-blue-900 font-medium"
+                className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-[#f1efe9] dark:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 #{tag}
               </span>
@@ -187,14 +197,14 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
           </div>
         )}
 
-        <div className="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-auto pt-3 border-t border-[#ece8df] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 min-h-11 px-2 -ml-2 rounded-lg text-xs font-semibold text-[#1a56db] dark:text-blue-400 hover:underline"
           >
-            <span>Baca sumber asli</span>
+            <span>Baca sumber</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
@@ -205,7 +215,7 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
               disabled={isDeleting}
               aria-label={`Hapus artikel ${article.title}`}
               title="Hapus artikel"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-700 transition-colors disabled:opacity-50"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#f5f3ed] dark:bg-slate-800 border border-[#dcd8ce] dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
             >
               {isDeleting ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -220,8 +230,7 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
                 onClick={handleSummarize}
                 disabled={isSummarizing}
                 aria-label={`Ringkas artikel ${article.title}`}
-                title="Ringkas artikel"
-                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-[#f5f3ed] dark:bg-slate-800 border border-[#dcd8ce] dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#e8e4da] dark:hover:bg-slate-700 text-xs font-semibold transition-colors disabled:opacity-50"
               >
                 {isSummarizing ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -239,7 +248,7 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 min-h-11 rounded-lg transition-colors disabled:opacity-50",
                 isGenerated
-                  ? "bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[#1a3a5c] dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60"
+                  ? "bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[#1a3a5c] dark:text-blue-200"
                   : "bg-[#1a3a5c] hover:bg-[#132c47] text-white"
               )}
             >
@@ -251,7 +260,7 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
               ) : isGenerated ? (
                 <>
                   <FileText className="w-4 h-4" aria-hidden="true" />
-                  <span>Lihat Draf</span>
+                  <span>Lihat Naskah</span>
                 </>
               ) : (
                 <>
@@ -276,7 +285,7 @@ export function ArticleCard({ article, className }: ArticleCardProps) {
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDelete}
         title="Hapus Artikel"
-        message={`Hapus artikel "${article.title}" dari database? Tindakan ini tidak dapat dibatalkan.`}
+        message={`Hapus artikel "${article.title}" dari arsip meja redaksi? Tindakan ini permanen.`}
         confirmText="Ya, Hapus"
         cancelText="Batal"
         isDestructive={true}

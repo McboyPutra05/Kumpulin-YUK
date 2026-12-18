@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { ArticleCategory } from "@/types/article";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CategoryFilterProps {
@@ -27,8 +25,6 @@ export function CategoryFilter({
   selectedCategories,
   onCategoryChange,
 }: CategoryFilterProps) {
-  const [expandedMobile, setExpandedMobile] = useState(false);
-
   const handleToggle = (key: ArticleCategory | "all") => {
     if (key === "all") {
       onCategoryChange("all");
@@ -64,39 +60,21 @@ export function CategoryFilter({
     <div
       role="group"
       aria-labelledby="category-filter-label"
-      className="flex flex-col h-full w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"
+      className="flex flex-col w-full bg-white dark:bg-slate-900 border border-[#dcd8ce] dark:border-slate-800 rounded-xl p-4"
     >
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <span
-          id="category-filter-label"
-          className="text-xs font-semibold text-slate-700 dark:text-slate-300"
-        >
-          Rubrik Berita {selectedCount > 0 ? `(${selectedCount} dipilih)` : ""}
-        </span>
-        <button
-          type="button"
-          onClick={() => setExpandedMobile((prev) => !prev)}
-          aria-expanded={expandedMobile}
-          className="sm:hidden inline-flex items-center gap-1 min-h-11 px-2.5 -my-2 rounded-lg text-xs font-semibold text-[#1a56db] dark:text-blue-400"
-        >
-          <span>{expandedMobile ? "Ringkas" : "Semua"}</span>
-          {expandedMobile ? (
-            <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-          )}
-        </button>
-      </div>
+      <span
+        id="category-filter-label"
+        className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2.5"
+      >
+        Rubrik Berita {selectedCount > 0 ? `(${selectedCount})` : ""}
+      </span>
 
-      <div className="flex flex-wrap gap-2">
-        {entries.map(([key, label], index) => {
+      <div className="flex items-center gap-2 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar py-0.5">
+        {entries.map(([key, label]) => {
           const isSelected =
             selectedCategories === "all"
               ? key === "all"
               : key !== "all" && selectedCategories.includes(key);
-
-          const hiddenOnCollapsedMobile =
-            !expandedMobile && !isSelected && index > 4;
 
           return (
             <button
@@ -105,12 +83,10 @@ export function CategoryFilter({
               aria-pressed={isSelected}
               onClick={() => handleToggle(key)}
               className={cn(
-                "min-h-11 px-3.5 rounded-lg text-xs font-semibold border transition-colors",
-                hiddenOnCollapsedMobile && "hidden sm:inline-flex items-center",
-                !hiddenOnCollapsedMobile && "inline-flex items-center",
+                "shrink-0 min-h-11 px-3.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center",
                 isSelected
                   ? "bg-[#1a3a5c] border-[#1a3a5c] text-white dark:bg-blue-950/80 dark:border-blue-600 dark:text-blue-200"
-                  : "bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  : "bg-[#faf9f5] dark:bg-slate-950 border-[#dcd8ce] dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white"
               )}
             >
               {label}

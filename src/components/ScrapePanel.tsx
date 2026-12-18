@@ -50,7 +50,7 @@ export function ScrapePanel({
         status: "failed",
         message:
           error.message ||
-          "Gagal terhubung ke server backend. Pastikan API aktif.",
+          "Gagal menghubungi server backend. Pastikan API aktif.",
         articles_scraped: 0,
         articles_summarized: 0,
       });
@@ -78,60 +78,56 @@ export function ScrapePanel({
   return (
     <section
       aria-label="Panel pengambilan berita"
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:px-5 sm:py-4 mb-8 space-y-3"
+      className="bg-[#1a3a5c] text-white rounded-xl p-4 space-y-3"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
-            <Download
-              className="w-5 h-5 text-[#1a3a5c] dark:text-slate-200"
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Ambil Artikel Baru
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {defaultDate
-                ? `Siap mengambil berita terbitan ${format(defaultDate, "yyyy-MM-dd")} sesuai filter portal & rubrik.`
-                : "Pilih tanggal terbit di atas terlebih dahulu untuk mengaktifkan tombol pengambilan."}
-            </p>
-          </div>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-blue-200 block mb-0.5">
+            Penarikan Indeks
+          </span>
+          <h2 className="text-sm font-bold text-white">
+            Ambil Berita Portal
+          </h2>
+          <p className="text-xs text-blue-100 mt-1 leading-relaxed">
+            {defaultDate
+              ? `Target terbitan ${format(defaultDate, "yyyy-MM-dd")}.`
+              : "Pilih Tanggal Terbit lebih dulu untuk menjalankan scrape."}
+          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleScrape}
-          disabled={isLoading || !defaultDate}
-          className={cn(
-            "inline-flex items-center justify-center gap-2 px-5 min-h-11 rounded-lg text-sm font-semibold transition-colors w-full sm:w-auto shrink-0",
-            isLoading || !defaultDate
-              ? "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-              : "bg-[#1a56db] hover:bg-[#1648b8] active:bg-[#133da0] text-white"
-          )}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>Memulai Pengambilan...</span>
-            </>
-          ) : (
-            <span>Mulai Scrape Berita</span>
-          )}
-        </button>
+        <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+          <Download className="w-4 h-4 text-white" aria-hidden="true" />
+        </div>
       </div>
+
+      <button
+        type="button"
+        onClick={handleScrape}
+        disabled={isLoading || !defaultDate}
+        className={cn(
+          "w-full min-h-11 px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors",
+          isLoading || !defaultDate
+            ? "bg-white/15 text-blue-200/70"
+            : "bg-white hover:bg-slate-100 text-[#1a3a5c]"
+        )}
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            <span>Menarik Berita...</span>
+          </>
+        ) : (
+          <span>Mulai Scrape Berita</span>
+        )}
+      </button>
 
       {result && (
         <div
           role="status"
           className={cn(
-            "flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-xs border",
+            "flex items-start gap-2 rounded-lg px-3 py-2 text-xs border",
             result.status === "failed"
-              ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
-              : result.status === "pending"
-                ? "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/60 text-[#1a3a5c] dark:text-blue-200"
-                : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-800 dark:text-emerald-300"
+              ? "bg-red-950/70 border-red-400/40 text-red-100"
+              : "bg-white/10 border-white/20 text-blue-50"
           )}
         >
           {result.status === "failed" ? (
