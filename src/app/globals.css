@@ -4,11 +4,12 @@
 
 :root {
   --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --background: #f8fafc;
+  --font-editorial: Georgia, Cambria, "Times New Roman", Times, serif;
+  --background: #faf9f5;
   --foreground: #0f172a;
   --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --border: #cbd5e1;
+  --surface-subtle: #f1efe9;
+  --border: #dcd8ce;
   --muted: #475569;
   --brand-navy: #1a3a5c;
   --brand-blue: #1a56db;
@@ -29,6 +30,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
+  --font-serif: var(--font-editorial);
 }
 
 html,
@@ -39,7 +41,20 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+/* Hide horizontal scrollbar chrome on touch filter rails while keeping touch/trackpad scroll active. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @layer base {
